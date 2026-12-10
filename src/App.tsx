@@ -68,7 +68,12 @@ const projects = [
     number: '01',
     title: '产品原型设计',
     image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260405_171918_4a5edc79-d78f-4637-ac8b-53c43c220606.png&w=1280&q=85',
-    items: ['前期产品分析', { label: '采收原型设计', href: '/projects/harvest/index.html' }, '低保真界面设计', '充电桩原型设计'],
+    items: [
+      '前期产品分析',
+      { label: '采收原型设计', href: '/projects/harvest/index.html' },
+      '低保真界面设计',
+      { label: '充电桩原型设计', href: '/projects/wosai-charging/index.html' },
+    ],
   },
   {
     number: '02',
