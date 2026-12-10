@@ -78,16 +78,24 @@ const projects = [
   {
     number: '02',
     title: '移动端设计',
-    href: '#/projects/social-software',
     image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260405_171741_ed9845ab-f5b2-4018-8ce7-07cc01823522.png&w=1280&q=85',
-    items: ['愉悦社交APP设计', '游戏抽奖设计', '小程序骨骼动画设计', '友暖APP设计'],
+    items: [
+      { label: '愉悦社交APP设计', href: '#/projects/social-software' },
+      '游戏抽奖设计',
+      { label: '小程序骨骼动画设计', href: '/projects/character-motion/index.html' },
+      '友暖APP设计',
+    ],
   },
   {
     number: '03',
     title: '网页项目。',
     href: '#/projects/matrix-power',
     image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260405_171809_f56666dc-c099-4778-ad82-9ad4f209567b.png&w=1280&q=85',
-    items: ['Agent 出草图', '个人判断内容审美', '与前端协同进度'],
+    items: [
+      'Agent 出草图',
+      { label: 'Matrixpower 数字货币网站', href: '#/projects/matrix-power' },
+      { label: '链淘后台管理', href: '#/projects/liantao-admin' },
+    ],
   },
 ]
 
@@ -349,7 +357,7 @@ function ProjectCard({ project, index }: { project: typeof projects[number]; ind
             <li key={label} className="flex items-start gap-3 text-sm leading-6 text-gray-400">
               <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-primary" strokeWidth={1.7} />
               {typeof item === 'string' ? label : (
-                <a href={item.href} className="inline-flex items-center gap-2 rounded-sm text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9eb2ff]">
+                <a href={item.href} className="relative z-20 inline-flex items-center gap-2 rounded-sm text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9eb2ff]">
                   {label}
                   <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 -rotate-45" />
                 </a>
@@ -358,17 +366,11 @@ function ProjectCard({ project, index }: { project: typeof projects[number]; ind
           )
         })}
       </ul>
-      {project.number === '03' && (
-        <a href="#/projects/liantao-admin" className="relative z-20 mt-5 inline-flex min-h-11 items-center justify-between gap-2 rounded-xl border border-primary/20 px-3 py-2 text-sm text-primary transition-colors hover:border-[#9eb2ff]/60 hover:bg-white/[.05] focus-visible:ring-2 focus-visible:ring-[#9eb2ff]">
-          链淘后台管理平台
-          <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 -rotate-45" />
-        </a>
-      )}
       {project.href ? (
         <span className="pointer-events-none relative z-20 mt-auto flex min-h-11 items-center gap-2 pt-10 text-sm text-primary transition-colors group-hover:text-white">
           了解更多 <ArrowRight aria-hidden="true" className="h-4 w-4 -rotate-45 transition-transform group-hover:rotate-0" />
         </span>
-      ) : (
+      ) : project.number === '01' && (
         <a href="#home" className="mt-auto flex min-h-11 items-center gap-2 pt-10 text-sm text-primary transition-colors hover:text-white">
           了解更多 <ArrowRight aria-hidden="true" className="h-4 w-4 -rotate-45 transition-transform group-hover:rotate-0" />
         </a>
