@@ -68,7 +68,7 @@ const projects = [
     number: '01',
     title: '产品原型设计',
     image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260405_171918_4a5edc79-d78f-4637-ac8b-53c43c220606.png&w=1280&q=85',
-    items: ['前期产品分析', '采收原型设计', '低保真界面设计', '充电桩原型设计'],
+    items: ['前期产品分析', { label: '采收原型设计', href: '/projects/harvest/index.html' }, '低保真界面设计', '充电桩原型设计'],
   },
   {
     number: '02',
@@ -338,12 +338,20 @@ function ProjectCard({ project, index }: { project: typeof projects[number]; ind
         <span className="text-xs text-gray-500">{project.number}</span>
       </div>
       <ul className="mt-8 space-y-4">
-        {project.items.map((item) => (
-          <li key={item} className="flex items-start gap-3 text-sm leading-6 text-gray-400">
-            <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-primary" strokeWidth={1.7} />
-            {item}
-          </li>
-        ))}
+        {project.items.map((item) => {
+          const label = typeof item === 'string' ? item : item.label
+          return (
+            <li key={label} className="flex items-start gap-3 text-sm leading-6 text-gray-400">
+              <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-primary" strokeWidth={1.7} />
+              {typeof item === 'string' ? label : (
+                <a href={item.href} className="inline-flex items-center gap-2 rounded-sm text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9eb2ff]">
+                  {label}
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 -rotate-45" />
+                </a>
+              )}
+            </li>
+          )
+        })}
       </ul>
       {project.number === '03' && (
         <a href="#/projects/liantao-admin" className="relative z-20 mt-5 inline-flex min-h-11 items-center justify-between gap-2 rounded-xl border border-primary/20 px-3 py-2 text-sm text-primary transition-colors hover:border-[#9eb2ff]/60 hover:bg-white/[.05] focus-visible:ring-2 focus-visible:ring-[#9eb2ff]">
