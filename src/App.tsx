@@ -91,11 +91,11 @@ const projects = [
   },
   {
     number: '03',
-    title: '网页项目。',
+    title: '其他项目',
     href: '#/projects/matrix-power',
     image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260405_171809_f56666dc-c099-4778-ad82-9ad4f209567b.png&w=1280&q=85',
     items: [
-      'Agent 出草图',
+      { label: 'IP设计', href: 'https://www.bilibili.com/video/BV19F6nB5Egy/?spm_id_from=333.1387.homepage.video_card.click&vd_source=5220fe6ea18d63e642b929b448696709' },
       { label: 'Matrixpower 数字货币网站', href: '#/projects/matrix-power' },
       { label: '链淘后台管理', href: '#/projects/liantao-admin' },
     ],
