@@ -67,6 +67,8 @@ const projects = [
   {
     number: '01',
     title: '产品原型设计',
+    learnMoreHref: '/projects/resume/index.html',
+    learnMoreLabel: '查看简历',
     image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260405_171918_4a5edc79-d78f-4637-ac8b-53c43c220606.png&w=1280&q=85',
     items: [
       '前期产品分析',
@@ -78,12 +80,13 @@ const projects = [
   {
     number: '02',
     title: '移动端设计',
+    learnMoreHref: '/projects/webgame-ui/index.html',
     image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260405_171741_ed9845ab-f5b2-4018-8ce7-07cc01823522.png&w=1280&q=85',
     items: [
       { label: '愉悦社交APP设计', href: '#/projects/social-software' },
-      '游戏抽奖设计',
+      { label: '游戏抽奖设计', href: '/projects/changwan/index.html' },
       { label: '小程序骨骼动画设计', href: '/projects/character-motion/index.html' },
-      '友暖APP设计',
+      { label: '友暖APP设计', href: '/projects/younuan/index.html' },
     ],
   },
   {
@@ -122,7 +125,7 @@ function pageFromHash(): Page {
 
 const careerPath = [
   {
-    period: '2024.08—2026.08',
+    period: '2024.08—2026.11',
     company: '极速蜗牛网络科技',
     role: 'UI/UX设计师',
     description: '负责 Matrix Power 金融 App 与官方网站的产品体验和视觉设计。',
@@ -370,9 +373,9 @@ function ProjectCard({ project, index }: { project: typeof projects[number]; ind
         <span className="pointer-events-none relative z-20 mt-auto flex min-h-11 items-center gap-2 pt-10 text-sm text-primary transition-colors group-hover:text-white">
           了解更多 <ArrowRight aria-hidden="true" className="h-4 w-4 -rotate-45 transition-transform group-hover:rotate-0" />
         </span>
-      ) : project.number === '01' && (
-        <a href="#home" className="mt-auto flex min-h-11 items-center gap-2 pt-10 text-sm text-primary transition-colors hover:text-white">
-          了解更多 <ArrowRight aria-hidden="true" className="h-4 w-4 -rotate-45 transition-transform group-hover:rotate-0" />
+      ) : project.learnMoreHref && (
+        <a href={project.learnMoreHref} className="mt-auto flex min-h-11 items-center gap-2 pt-10 text-sm text-primary transition-colors hover:text-white">
+          {project.learnMoreLabel ?? '了解更多'} <ArrowRight aria-hidden="true" className="h-4 w-4 -rotate-45 transition-transform group-hover:rotate-0" />
         </a>
       )}
     </motion.article>
