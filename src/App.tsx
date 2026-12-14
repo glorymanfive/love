@@ -1,6 +1,8 @@
 import { motion, useInView, useReducedMotion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check, ChevronDown } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { careerPath, profile, projects } from './portfolio'
+import Creator from './Creator'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -63,45 +65,6 @@ function WordsPullUpMultiStyle({ segments, className = '' }: { segments: WordSeg
   )
 }
 
-const projects = [
-  {
-    number: '01',
-    title: '产品原型设计',
-    learnMoreHref: '/projects/resume/index.html',
-    learnMoreLabel: '查看简历',
-    image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260405_171918_4a5edc79-d78f-4637-ac8b-53c43c220606.png&w=1280&q=85',
-    items: [
-      '前期产品分析',
-      { label: '采收原型设计', href: '/projects/harvest/index.html' },
-      '低保真界面设计',
-      { label: '充电桩原型设计', href: '/projects/wosai-charging/index.html' },
-    ],
-  },
-  {
-    number: '02',
-    title: '移动端设计',
-    learnMoreHref: '/projects/webgame-ui/index.html',
-    image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260405_171741_ed9845ab-f5b2-4018-8ce7-07cc01823522.png&w=1280&q=85',
-    items: [
-      { label: '愉悦社交APP设计', href: '#/projects/social-software' },
-      { label: '游戏抽奖设计', href: '/projects/changwan/index.html' },
-      { label: '小程序骨骼动画设计', href: '/projects/character-motion/index.html' },
-      { label: '友暖APP设计', href: '/projects/younuan/index.html' },
-    ],
-  },
-  {
-    number: '03',
-    title: '其他项目',
-    href: '#/projects/matrix-power',
-    image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260405_171809_f56666dc-c099-4778-ad82-9ad4f209567b.png&w=1280&q=85',
-    items: [
-      { label: 'IP设计', href: 'https://www.bilibili.com/video/BV19F6nB5Egy/?spm_id_from=333.1387.homepage.video_card.click&vd_source=5220fe6ea18d63e642b929b448696709' },
-      { label: 'Matrixpower 数字货币网站', href: '#/projects/matrix-power' },
-      { label: '链淘后台管理', href: '#/projects/liantao-admin' },
-    ],
-  },
-]
-
 const yuyueSlides = Array.from({ length: 18 }, (_, index) => ({
   src: `/assets/yuyue/slide-${String(index + 1).padStart(2, '0')}.png`,
   alt: `社交软件项目案例第 ${index + 1} 页`,
@@ -123,61 +86,110 @@ function pageFromHash(): Page {
   return 'portfolio'
 }
 
-const careerPath = [
-  {
-    period: '2024.08—2026.11',
-    company: '极速蜗牛网络科技',
-    role: 'UI/UX设计师',
-    description: '负责 Matrix Power 金融 App 与官方网站的产品体验和视觉设计。',
-    color: '#C8FF5A',
-  },
-  {
-    period: '2022.06—2024.07',
-    company: '湖南零壹悦动',
-    role: 'UI设计师',
-    description: '负责相亲交友 App 及其水果包产品的 UI 设计。',
-    color: '#A7B8FF',
-  },
-  {
-    period: '2020.10—2022.05',
-    company: '湖南倍优思网络科技',
-    role: 'UI设计师',
-    description: '负责 K12 教育产品多端 UI 设计，以及产品改版与持续迭代。',
-    color: '#FF9FD6',
-  },
-  {
-    period: '2018.06—2020.08',
-    company: '广州鹏安网络科技',
-    role: 'UI设计师',
-    description: '负责社交电商类 App 产品的 UI 设计，以及产品改版与持续迭代。',
-    color: '#FFD267',
-  },
-]
-
 const navigation = [
-  ['首页', '#home'],
-  ['关于我', '#about'],
-  ['项目经历', '#projects'],
-  ['联系我', '#contact'],
+  ['首页', '#home', 'Home'],
+  ['关于我', '#about', 'About'],
+  ['项目经历', '#projects', 'Projects'],
+  ['联系我', '#contact', 'Contact'],
 ]
 
-function Navigation() {
+const styles = [
+  { id: 'classic', name: '经典光影' },
+  { id: 'creator', name: '3D 创作者' },
+] as const
+
+type Style = typeof styles[number]['id']
+const preferenceKey = 'wendy.portfolio.style'
+
+function initialStyle(): Style {
+  const param = new URLSearchParams(window.location.search).get('style')
+  if (param === 'creator' || param === 'classic') return param
+  try {
+    return localStorage.getItem(preferenceKey) === 'creator' ? 'creator' : 'classic'
+  } catch {
+    return 'classic'
+  }
+}
+
+function Navigation({ style, onChange }: { style: Style; onChange: (style: Style) => void }) {
+  const creator = style === 'creator'
+  const styleOptionsRef = useRef<HTMLDetailsElement>(null)
+  const navItemClass = creator ? 'creator-nav-link' : 'flex min-h-11 items-center px-1.5 min-[360px]:px-2 text-[11px] text-[rgba(225,224,204,.76)] transition-colors duration-200 hover:text-[#E1E0CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9eb2ff] focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:px-3 sm:text-xs md:text-sm'
+
+  useEffect(() => {
+    function closeStyleOptions(event: PointerEvent) {
+      const options = styleOptionsRef.current
+      if (options?.open && event.target instanceof Node && !options.contains(event.target)) {
+        options.open = false
+      }
+    }
+
+    document.addEventListener('pointerdown', closeStyleOptions)
+    return () => document.removeEventListener('pointerdown', closeStyleOptions)
+  }, [])
+
   return (
     <nav
       aria-label="主导航"
-      className="fixed left-1/2 top-0 z-50 -translate-x-1/2 rounded-b-2xl border-x border-b border-white/10 bg-black/90 px-3 backdrop-blur-md md:rounded-b-3xl md:px-7"
+      className={creator ? 'creator-nav' : 'fixed left-1/2 top-0 z-50 -translate-x-1/2 rounded-b-2xl border-x border-b border-white/10 bg-black/90 px-2 backdrop-blur-md sm:px-3 md:rounded-b-3xl md:px-7'}
     >
-      <ul className="flex items-center gap-1 whitespace-nowrap sm:gap-2 md:gap-5 lg:gap-8">
-        {navigation.map(([label, href]) => (
+      <ul className={creator ? 'flex items-center justify-between whitespace-nowrap' : 'flex items-center gap-1 whitespace-nowrap sm:gap-2 md:gap-5 lg:gap-8'}>
+        {navigation.map(([label, href, english]) => (
           <li key={label}>
             <a
-              className="flex min-h-11 items-center px-2 text-[11px] text-[rgba(225,224,204,.76)] transition-colors duration-200 hover:text-[#E1E0CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9eb2ff] focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:px-3 sm:text-xs md:text-sm"
+              className={navItemClass}
               href={href}
             >
-              {label}
+              {creator ? (
+                <>
+                  <span className="sm:hidden">{label}</span>
+                  <span className="hidden sm:inline">{english}</span>
+                </>
+              ) : label}
             </a>
           </li>
         ))}
+        <li>
+          <details
+            ref={styleOptionsRef}
+            className="group relative"
+            onBlur={(event) => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && event.currentTarget.open) {
+                event.currentTarget.open = false
+                event.currentTarget.querySelector('summary')?.focus()
+              }
+            }}
+          >
+            <summary className={`${navItemClass} cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden`}>
+              切换风格
+              <ChevronDown aria-hidden="true" className="h-3 w-3 shrink-0 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="absolute right-0 top-full mt-2 w-40 rounded-2xl border border-white/15 bg-[#141414] p-1.5 text-sm shadow-xl">
+              {styles.map(({ id, name }) => (
+                <button
+                  type="button"
+                  key={id}
+                  aria-pressed={style === id}
+                  className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 hover:bg-white/5 aria-pressed:bg-white/10"
+                  onClick={() => {
+                    const options = styleOptionsRef.current
+                    if (options) {
+                      options.open = false
+                      options.querySelector('summary')?.focus({ preventScroll: true })
+                    }
+                    onChange(id)
+                  }}
+                >
+                  {name}
+                  {id === style && <Check aria-hidden="true" className="h-4 w-4" />}
+                </button>
+              ))}
+            </div>
+          </details>
+        </li>
       </ul>
     </nav>
   )
@@ -263,15 +275,15 @@ function About() {
               Hi, I am JACK
             </h2>
             <p className="mt-7 max-w-3xl text-base leading-[1.8] text-primary/65">
-              我是 JACK，我擅长社交、电商、社交电商 APP、网页、小程序设计，希望可以建立深度合作。
+              {profile.introduction}
             </p>
 
             <dl className="mt-12 grid gap-x-10 gap-y-7 border-y border-white/10 py-9 sm:grid-cols-2">
               {[
-                ['当前身份', 'UI/UX 设计师'],
-                ['服务方向', 'App · Web · 小程序'],
-                ['手机', '15974285698'],
-                ['邮箱', '1583129795@qq.com'],
+                ['当前身份', profile.role],
+                ['服务方向', profile.services],
+                ['手机', profile.phone],
+                ['邮箱', profile.email],
               ].map(([label, value]) => (
                 <div key={label} className="grid grid-cols-[6.5rem_1fr] items-baseline gap-2">
                   <dt className="text-sm text-[#9ca3af]">{label}</dt>
@@ -281,7 +293,7 @@ function About() {
             </dl>
 
             <div className="mt-auto flex flex-wrap gap-3 pt-10" aria-label="专业标签">
-              {['AIGC 游戏设计师', '陌生人社交设计师', '网页设计师'].map((tag) => (
+              {profile.tags.map((tag) => (
                 <span key={tag} className="rounded-full border border-primary/20 bg-primary/[.06] px-5 py-3 text-sm text-primary transition-colors duration-200 hover:border-primary/45 hover:bg-primary/[.1]">
                   {tag}
                 </span>
@@ -595,7 +607,7 @@ function Contact() {
           </div>
 
           <a
-            href="mailto:1583129795@qq.com"
+            href={`mailto:${profile.email}`}
             className="group inline-flex min-h-12 w-fit items-center gap-3 rounded-full border border-primary/20 px-5 py-2 text-sm text-primary transition-colors hover:border-primary/45 hover:bg-primary/[.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9eb2ff]"
           >
             发起合作
@@ -619,16 +631,16 @@ function Contact() {
             <div className="grid gap-3 py-7 sm:grid-cols-[5.5rem_1fr] sm:items-baseline">
               <dt className="text-sm text-[#9ca3af]">手机号</dt>
               <dd>
-                <a className="break-all text-base text-[#E1E0CB] transition-colors hover:text-white" href="tel:15974285698">
-                  15974285698
+                <a className="break-all text-base text-[#E1E0CB] transition-colors hover:text-white" href={`tel:${profile.phone}`}>
+                  {profile.phone}
                 </a>
               </dd>
             </div>
             <div className="grid gap-3 py-7 sm:grid-cols-[5.5rem_1fr] sm:items-baseline">
               <dt className="text-sm text-[#9ca3af]">邮箱</dt>
               <dd>
-                <a className="break-all text-base text-[#E1E0CB] transition-colors hover:text-white" href="mailto:1583129795@qq.com">
-                  1583129795@qq.com
+                <a className="break-all text-base text-[#E1E0CB] transition-colors hover:text-white" href={`mailto:${profile.email}`}>
+                  {profile.email}
                 </a>
               </dd>
             </div>
@@ -648,29 +660,61 @@ function Contact() {
 
 export default function App() {
   const [page, setPage] = useState<Page>(pageFromHash)
+  const [style, setStyle] = useState<Style>(initialStyle)
+  const sectionToRestore = useRef<string | null>(null)
+
+  function switchStyle(next: Style) {
+    if (next === style) return
+    const current = navigation.filter(([, hash]) =>
+      (document.querySelector(hash)?.getBoundingClientRect().top ?? Infinity) <= window.innerHeight / 3
+    )
+    const section = current[current.length - 1]?.[1] ?? '#home'
+    sectionToRestore.current = section
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('style')) url.searchParams.set('style', next)
+    url.hash = section === '#home' ? '' : section
+    window.history.replaceState(window.history.state, '', url)
+    setStyle(next)
+  }
+
+  useLayoutEffect(() => {
+    const section = sectionToRestore.current
+    if (section) {
+      document.querySelector(section)?.scrollIntoView({ behavior: 'instant' })
+      sectionToRestore.current = null
+    }
+  }, [style])
 
   useEffect(() => {
-    const handleHashChange = () => {
+    try {
+      localStorage.setItem(preferenceKey, style)
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+  }, [style])
+
+  useEffect(() => {
+    let frame = 0
+    function handleHashChange() {
       const nextPage = pageFromHash()
       setPage(nextPage)
-
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          if (nextPage !== 'portfolio') {
-            window.scrollTo({ top: 0, behavior: 'instant' })
-            return
-          }
-
-          const targetId = window.location.hash.slice(1)
-          if (targetId && !targetId.startsWith('/')) {
-            document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' })
-          }
-        })
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(() => {
+        if (nextPage !== 'portfolio') {
+          window.scrollTo({ top: 0, behavior: 'instant' })
+        } else {
+          document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
+        }
       })
     }
-
+    // Static case pages also link here directly with /#projects.
+    const initialTarget = document.getElementById(window.location.hash.slice(1))
+    if (initialTarget && window.scrollY === 0) initialTarget.scrollIntoView({ behavior: 'instant' })
     window.addEventListener('hashchange', handleHashChange)
-    return () => window.removeEventListener('hashchange', handleHashChange)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('hashchange', handleHashChange)
+    }
   }, [])
 
   if (page === 'social-project') return <SocialProjectPage />
@@ -678,12 +722,16 @@ export default function App() {
   if (page === 'liantao-project') return <MatrixProjectPage liantao />
 
   return (
-    <main className="bg-black text-[#E1E0CC]">
-      <Navigation />
-      <Hero />
-      <About />
-      <Projects />
-      <Contact />
+    <main className={style === 'creator' ? 'creator' : 'bg-black text-[#E1E0CC]'}>
+      <Navigation style={style} onChange={switchStyle} />
+      {style === 'creator' ? <Creator /> : (
+        <>
+          <Hero />
+          <About />
+          <Projects />
+          <Contact />
+        </>
+      )}
     </main>
   )
 }
