@@ -599,7 +599,7 @@ function Contact() {
           </div>
 
           <div className="py-16 lg:py-20">
-            <p className="max-w-4xl text-[15vw] font-light uppercase leading-[.82] tracking-[-.065em] text-[#E1E0CB] sm:text-[12vw] lg:text-[7.4vw]">
+            <p className="max-w-4xl text-[13.5vw] font-extrabold uppercase leading-[.92] tracking-[-.055em] text-[#E1E0CB] sm:text-[12vw] lg:text-[min(7.4vw,8.25rem)]">
               Let’s create
               <span className="block text-[#9eb2ff]">something</span>
               <span className="block">good.</span>
